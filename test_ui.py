@@ -80,7 +80,7 @@ def run_ui_tests():
         # Global browser standard: a tab in the shared debug Chrome, never a fresh browser
         sys.path.insert(0, os.path.expanduser('~/.claude/scripts'))
         from debug_chrome import open_tab
-        tab = open_tab(p)
+        tab = open_tab(p, reuse_origin=API_BASE)
         page = tab.page
 
         try:
@@ -268,7 +268,7 @@ def run_ui_tests():
             results.append(("Browser test", False))
 
         finally:
-            tab.close()  # closes only this tab
+            tab.detach()  # disconnect only: tab and session stay open
 
     # Post-cleanup
     print("\nPost-test cleanup...")
