@@ -11,6 +11,7 @@ Run: python test_ui.py
 
 import json
 import time
+import os
 import sys
 from playwright.sync_api import sync_playwright
 
@@ -76,9 +77,11 @@ def run_ui_tests():
     print()
 
     with sync_playwright() as p:
-        # Launch browser in headless mode (no popup)
-        browser = p.chromium.launch(headless=True)
-        page = browser.new_page()
+        # Global browser standard: a tab in the shared debug Chrome, never a fresh browser
+        sys.path.insert(0, os.path.expanduser('~/.claude/scripts'))
+        from debug_chrome import open_tab
+        tab = open_tab(p)
+        page = tab.page
 
         try:
             # Navigate to the app
@@ -265,7 +268,7 @@ def run_ui_tests():
             results.append(("Browser test", False))
 
         finally:
-            browser.close()
+            tab.close()  # closes only this tab
 
     # Post-cleanup
     print("\nPost-test cleanup...")
